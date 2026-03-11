@@ -1,4 +1,5 @@
 import conexao from "../database/index.js"
+import SelecaoRepository from "../repositories/SelecaoRepository.js"
 
 class SelecaoController {
 
@@ -11,9 +12,9 @@ class SelecaoController {
             throw erro
         }
     }
-
     //Listar tudo
     async index(req, res) {
+
         const sql = "SELECT * FROM dbselecao.dbcopa"
         try {
 
