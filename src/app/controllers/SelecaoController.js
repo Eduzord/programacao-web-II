@@ -2,6 +2,7 @@ import conexao from "../database/index.js"
 
 class SelecaoController {
 
+    // função helper
     async executarQuery(sql, valores = []) {
         try {
             const [rows] = await conexao.query(sql, valores)
