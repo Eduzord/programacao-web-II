@@ -16,11 +16,14 @@ class SelecaoController {
 
     //Listar tudo
     async index(req, res) {
-        try{
-        const row = await SelecaoRepository.findAll();
-        res.status(200).json(row)
-        } catch(erro){
-            res.status(500).json({erro:"Erro ao encontrar seleção"})
+        try {
+            const row = await SelecaoRepository.findAll();
+            if (!row || row.length === 0) {
+                return res.status(404).json({ erro: "Nenhuma seleção encontrada" })
+            }
+            res.status(200).json(row)
+        } catch (erro) {
+            res.status(500).json({ erro: "Erro ao encontrar seleção" })
         }
 
     }
@@ -29,14 +32,18 @@ class SelecaoController {
     async show(req, res) {
 
         const id = req.params.id
-        const sql = "SELECT * FROM dbselecao.dbcopa WHERE id=?"
 
         try {
-            const resultado = await this.executarQuery(sql, [id])
-            res.status(200).json(resultado)
+            const row = await SelecaoRepository.findById(id)
+
+            if (!row || row.length === 0) {
+                return res.status(404).json({ erro: "Seleção não encontrada" })
+            }
+
+            res.status(200).json(row)
         } catch (erro) {
             console.log(erro)
-            res.status(500).json({ erro: "Erro ao encontrar seleção" })
+            res.status(500).json({ erro: "Erro ao encontrar seleção {erro}" })
 
         }
     }
@@ -44,11 +51,12 @@ class SelecaoController {
     // Criar dados
     async store(req, res) {
         const params = req.body
-        const sql = "INSERT INTO dbselecao.dbcopa SET ?;"
+        
 
         try {
-            const resultado = await this.executarQuery(sql, [params])
-            res.status(201).json(resultado)
+            
+            const row = await SelecaoRepository.createSelecao(params)
+            res.status(201).json(row)
         } catch (erro) {
             console.log(erro)
             res.status(500).json({ erro: "Erro ao inserir seleção" })
@@ -62,10 +70,9 @@ class SelecaoController {
     async update(req, res) {
         const id = req.params.id
         const params = req.body
-        const sql = "UPDATE dbselecao.dbcopa SET ? WHERE id = ?;"
         try {
-            const resultado = await this.executarQuery(sql, [params, id])
-            res.status(201).json(resultado)
+            const row = await SelecaoRepository.updateSelecao(id,params)
+            res.status(201).json(row)
         } catch (erro) {
             console.log(erro)
             res.status(500).json({ erro: "Erro ao atualizar seleção" })
@@ -78,10 +85,9 @@ class SelecaoController {
     // Deletar dados
     async delete(req, res) {
         const id = req.params.id
-        const sql = "DELETE FROM dbselecao.dbcopa WHERE id=?"
         try {
-            const resultado = await this.executarQuery(sql, [id])
-            res.status(201).json(resultado)
+            const row = await SelecaoRepository.deleteSelecao(id)
+            res.status(204).json(row)
         } catch (erro) {
             console.log(erro)
             res.status(500).json({ erro: "Erro ao deletar seleção" })
